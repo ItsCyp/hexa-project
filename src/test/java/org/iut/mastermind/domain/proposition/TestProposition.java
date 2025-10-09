@@ -64,7 +64,6 @@ public class TestProposition {
         assertThat(reponse.lettresResultat()).hasSize(5);
     }
 
-
     private void assertResultat(Reponse reponse, Lettre... resultatAttendu) {
         for (int position = 0; position < resultatAttendu.length; position++) {
             Lettre attendue = resultatAttendu[position];

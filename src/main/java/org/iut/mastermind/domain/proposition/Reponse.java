@@ -7,7 +7,6 @@ import java.util.List;
 public class Reponse {
     private final String motSecret;
     private final List<Lettre> resultat = new ArrayList<>();
-    private int position;
 
     public Reponse(String mot) {
         this.motSecret = mot;
@@ -21,16 +20,17 @@ public class Reponse {
     // on construit le résultat en analysant chaque lettre
     // du mot proposé
     public void compare(String essai) {
-        position = 0;
-        for (char carCourant : essai.toCharArray()) {
-            resultat.add(evaluationCaractere(carCourant));
-            position++;
+        resultat.clear();
+
+        for (int i = 0; i < essai.length(); i++) {
+            char carCourant = essai.charAt(i);
+            resultat.add(evaluerLettre(carCourant, i));
         }
     }
 
     // vrai si toutes les lettres sont placées
     public boolean lettresToutesPlacees() {
-        return resultat.stream().allMatch(lettre -> lettre == Lettre.PLACEE);
+        return !resultat.isEmpty() && resultat.stream().allMatch(l -> l == Lettre.PLACEE);
     }
 
     public List<Lettre> lettresResultat() {
@@ -38,14 +38,15 @@ public class Reponse {
     }
 
     // renvoie le statut du caractère (incorrect, mal placé, placé)
-    private Lettre evaluationCaractere(char carCourant) {
-        if (estPlace(carCourant)) {
+    private Lettre evaluerLettre(char carCourant, int position) {
+        if (estPlace(carCourant, position)) {
             return Lettre.PLACEE;
-        } else if (estPresent(carCourant)) {
-            return Lettre.NON_PLACEE;
-        } else {
-            return Lettre.INCORRECTE;
         }
+        if (estPresent(carCourant)) {
+            return Lettre.NON_PLACEE;
+        }
+
+        return Lettre.INCORRECTE;
     }
 
     // vrai si le caractère est présent dans le mot secret
@@ -54,7 +55,7 @@ public class Reponse {
     }
 
     // vrai si le caractère est placé dans le mot secret
-    private boolean estPlace(char carCourant) {
-        return motSecret.charAt(position) == carCourant;
+    private boolean estPlace(char carCourant, int position) {
+        return position < motSecret.length() && motSecret.charAt(position) == carCourant;
     }
 }
